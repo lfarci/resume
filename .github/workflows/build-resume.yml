@@ -24,6 +24,24 @@ on:
 
 jobs:
     build:
+        strategy:
+            matrix:
+                include:
+                    - locale: default
+                      paper: a4
+                      variant: default
+                    - locale: en-CA
+                      paper: letter
+                      variant: en-CA
+                    - locale: fr-CA
+                      paper: letter
+                      variant: fr-CA
+                    - locale: en-CA
+                      paper: a4
+                      variant: en-CA-a4
+                    - locale: fr-CA
+                      paper: a4
+                      variant: fr-CA-a4
         runs-on: ubuntu-latest
         permissions:
             contents: read
@@ -33,13 +51,29 @@ jobs:
 
             - name: Build and validate resume
               uses: ./.github/actions/build-resume
+              with:
+                  locale: ${{ matrix.locale }}
+                  paper: ${{ matrix.paper }}
+                  output: build/resume-${{ matrix.variant }}
 
-            - name: Upload resume artifact
+            - name: Upload locale PDF
               uses: actions/upload-artifact@v6
               with:
-                  name: resume-pdf
-                  path: |
-                      build/resume/resume.pdf
-                      build/resume/resume-preview.png
+                  name: resume-pdf-${{ matrix.variant }}
+                  path: build/resume-${{ matrix.variant }}/*.pdf
                   if-no-files-found: error
+                  retention-days: 30
+
+    package-pdfs:
+        needs: build
+        runs-on: ubuntu-latest
+        permissions:
+            contents: read
+        steps:
+            - name: Merge locale PDFs
+              uses: actions/upload-artifact/merge@v6
+              with:
+                  name: resume-pdfs
+                  pattern: resume-pdf-*
+                  delete-merged: true
                   retention-days: 30

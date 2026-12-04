@@ -64,7 +64,7 @@ jobs:
                   github-token: ${{ github.token }}
                   repository: ${{ github.repository }}
                   run-id: ${{ steps.source.outputs.run-id }}
-                  name: resume-pdf
+                  name: resume-pdfs
                   path: resume-artifact
 
             - name: Checkout website default branch
@@ -101,7 +101,7 @@ jobs:
                       Source commit: https://github.com/lfarci/resume/commit/${{ steps.source.outputs.sha }}
                       Build and PDF/preview artifact: ${{ steps.source.outputs.url }}
 
-                      Review the PDF and `resume-preview.png` in that build's `resume-pdf` artifact before approval.
+                      Review the default PDF in that build's `resume-pdfs` artifact before approval.
                       Only `src/public/resume.pdf` changes. No LaTeX rebuild or private career-note access occurs here.
 
                       The commit uses `[skip ci]` to avoid the website's automatic PR preview deployment.

@@ -5,6 +5,14 @@ inputs:
         description: Generated output directory, relative to the repository root
         required: false
         default: build/resume
+    locale:
+        description: Resume locale to build
+        required: false
+        default: default
+    paper:
+        description: Paper size to use (a4 or letter)
+        required: false
+        default: ""
     root:
         description: Repository root containing the resume sources
         required: false
@@ -35,4 +43,9 @@ runs:
 
         - name: Build and validate resume
           shell: bash
-          run: node .github/actions/build-resume/build-resume.mjs --root "${{ inputs.root }}" --output "${{ inputs.output }}"
+          run: >-
+              node .github/actions/build-resume/build-resume.mjs
+              --root "${{ inputs.root }}"
+              --locale "${{ inputs.locale }}"
+              ${{ inputs.paper != '' && format('--paper "{0}"', inputs.paper) || '' }}
+              --output "${{ inputs.output }}"
