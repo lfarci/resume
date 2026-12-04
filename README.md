@@ -1,19 +1,19 @@
 # Resume
 
 This repository contains an ATS-friendly, one-page LaTeX resume. Canonical
-career context lives in `docs/`. Structured records in `data/` support the
-build and must remain consistent with the Markdown source.
+career context lives in the private career wiki in `lfarci/notes`. Structured
+records in `data/` contain the verified facts selected for the resume.
 
-The repository hierarchy is: `docs/` (canonical context) → `data/`
-(structured verified facts) → `sections/` (curated wording) → `resume.tex`
-(presentation/layout) → generated PDF (build artifact).
+The repository hierarchy is: `data/` (structured verified facts) →
+`sections/` (curated wording) → `resume.tex` (presentation/layout) →
+generated PDF (build artifact). Technical documentation lives in `docs/`.
 
 ## Repository layout
 
 - `resume.tex` defines the page, typography, colors, header, and portrait.
 - `sections/` contains the resume content.
-- `docs/` contains the canonical career and resume context, organized as focused, navigable notes.
-- `data/` contains structured employment, education, certification, and skills records selected from verified facts; it may require later reconciliation with `docs/`.
+- `docs/` contains technical documentation only.
+- `data/` contains structured employment, education, certification, and skills records selected from verified facts; reconcile them against the private career wiki when needed.
 - `.agents/skills/` contains repository-local Codex workflows for resume analysis, tailoring, writing, formatting, and ATS review.
 - `fonts/` and `images/` contain the embedded visual assets.
 - `scripts/` builds and validates the generated PDF.
@@ -79,8 +79,8 @@ allow up to two pages when faithful localized wording requires it. The
 
 The current resume remains the default when `--locale` is omitted. Locale
 source wording lives under `sections/en-CA/` and `sections/fr-CA/`; shared
-facts remain generated from `data/`. The Canadian French review notes are
-tracked in `docs/translation-notes-fr-CA.md`.
+facts remain generated from `data/`. Canadian French review notes live in the
+career wiki.
 
 If the build reports that `tectonic`, `pdfinfo`, `pdftotext`, or `pdftoppm` is
 missing, install the corresponding prerequisite above and open a new terminal

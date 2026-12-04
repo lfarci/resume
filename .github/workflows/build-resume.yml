@@ -10,7 +10,6 @@ on:
             - "resume.tex"
             - "scripts/build-resume.mjs"
             - "scripts/validate-resume.mjs"
-            - "docs/translation-notes-fr-CA.md"
             - ".github/workflows/build-resume.yml"
     pull_request:
         paths:
@@ -21,7 +20,6 @@ on:
             - "resume.tex"
             - "scripts/build-resume.mjs"
             - "scripts/validate-resume.mjs"
-            - "docs/translation-notes-fr-CA.md"
             - ".github/workflows/build-resume.yml"
 
 jobs:

@@ -1,18 +1,18 @@
 # Resume authoring
 
-This repository contains the curated LaTeX resume. Its source-of-truth
-hierarchy is:
+This repository contains the curated LaTeX resume. Career facts and contextual
+notes are maintained in the private career wiki in `lfarci/notes`. The resume
+repository's source hierarchy is:
 
-1. `docs/` — canonical factual and contextual career source of truth
-2. `data/` — structured representation of selected verified facts
-3. `sections/` — curated resume wording derived from verified facts
-4. `resume.tex` — presentation and layout
-5. generated PDF — build artifact
+1. `data/` — structured representation of selected verified facts
+2. `sections/` — curated resume wording derived from verified facts
+3. `resume.tex` — presentation and layout
+4. generated PDF — build artifact
 
-Canonical career context lives in `docs/`. Structured records in `data/`
-support the build and must remain consistent with the Markdown source. If they
-disagree, treat `docs/` as authoritative and flag the inconsistency for the
-later reconciliation task; never silently resolve it in favor of `data/`.
+The `docs/` directory contains technical documentation only. Structured
+records in `data/` must remain supported by the career wiki. If they disagree,
+flag the inconsistency for reconciliation; never silently resolve it in favor
+of `data`.
 
 Repository-local resume skills live under `.agents/skills/`. They are
 subordinate to `AGENTS.md`: if a skill conflicts with this file, `AGENTS.md`
@@ -37,4 +37,5 @@ wins. Apply their useful workflows subject to these higher-priority rules:
 - Tailor by selecting, reordering, and concisely rewriting supported evidence.
   Do not change the meaning of that evidence.
 
-Use `node scripts/build-resume.mjs --output build/resume` to generate and validate the PDF. Generated output under `build/` must not be committed.
+Use `node scripts/build-resume.mjs --output build/resume` to generate and
+validate the PDF. Generated output under `build/` must not be committed.
