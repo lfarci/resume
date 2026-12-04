@@ -1,23 +1,27 @@
 #!/usr/bin/env node
 import { execFileSync } from "node:child_process";
-import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { isAbsolute, relative, resolve, join } from "node:path";
 
 const root = resolve(import.meta.dirname, "..");
 const generatedRoot = join(root, "build");
 const data = join(root, "data");
-const outputIndex = process.argv.indexOf("--output");
-const outputArg = outputIndex === -1 ? "build/resume" : process.argv[outputIndex + 1];
-if (!outputArg) throw new Error("--output requires a path");
-const output = resolve(root, outputArg);
-const outputRelativeToBuild = relative(generatedRoot, output);
-if (outputRelativeToBuild.startsWith("..") || isAbsolute(outputRelativeToBuild)) {
-    throw new Error("Output must be inside the generated build directory");
-}
-if (existsSync(output)) rmSync(output, { recursive: true });
-mkdirSync(join(output, "sections"), { recursive: true });
-mkdirSync(join(output, "generated"));
-mkdirSync(join(output, "images"));
+const args = process.argv.slice(2);
+const option = (name) => {
+    const index = args.indexOf(name);
+    if (index === -1) return undefined;
+    const value = args[index + 1];
+    if (!value || value.startsWith("--")) throw new Error(`${name} requires a value`);
+    return value;
+};
+const localeArg = option("--locale") || "current";
+const outputArg =
+    option("--output") ||
+    (localeArg === "current"
+        ? "build/resume"
+        : localeArg === "all"
+          ? "build/resume-variants"
+          : `build/resume-${localeArg}`);
 
 const read = (name) => JSON.parse(readFileSync(join(data, name), "utf8"));
 const tex = (value) =>
@@ -34,16 +38,6 @@ const experiences = read("experiences.json");
 const education = read("education.json");
 const certifications = read("certifications.json");
 const byTitle = Object.fromEntries(certifications.map((item) => [item.title, item]));
-const required = [
-    "Azure Developer Associate",
-    "Professional Scrum Developer I",
-    "GitHub Actions",
-    "GitHub Copilot",
-    "Azure Fundamentals",
-    "GitHub Foundations",
-];
-const missing = required.filter((title) => !byTitle[title]);
-if (missing.length) throw new Error(`Missing canonical certifications: ${missing.join(", ")}`);
 const current = experiences[0];
 const command = (name, value) => `\\newcommand{\\${name}}{${tex(value)}}`;
 const facts = [
@@ -78,49 +72,148 @@ const facts = [
         "CertificationGithubCopilotCoreUrl",
         byTitle["GitHub Copilot: Core Skills & Application Delivery Credential"].url,
     ),
-    command("CertificationFundamentals", byTitle["Azure Fundamentals"].title),
-    command("CertificationFundamentalsDate", byTitle["Azure Fundamentals"].date.slice(0, 4)),
-    command("CertificationFundamentalsUrl", byTitle["Azure Fundamentals"].url),
+    command("CertificationGithubAgentic", byTitle["GitHub Agentic AI Developer"].title),
+    command("CertificationGithubAgenticDate", byTitle["GitHub Agentic AI Developer"].date.slice(0, 4)),
     command("CertificationGithubFoundations", byTitle["GitHub Foundations"].title),
     command("CertificationGithubFoundationsDate", byTitle["GitHub Foundations"].date.slice(0, 4)),
     command("CertificationGithubFoundationsUrl", byTitle["GitHub Foundations"].url),
     "",
 ].join("\n");
-cpSync(join(root, "resume.tex"), join(output, "resume.tex"));
-for (const name of [
+const sectionNames = [
     "summary.tex",
     "experience.tex",
     "skills.tex",
     "languages.tex",
     "education.tex",
     "certifications.tex",
-])
-    cpSync(join(root, "sections", name), join(output, "sections", name));
-cpSync(join(root, "fonts"), join(output, "fonts"), { recursive: true });
-cpSync(join(root, "images", "avatar.png"), join(output, "images", "avatar.png"));
-writeFileSync(join(output, "generated", "facts.tex"), facts);
-let lastError;
-for (let attempt = 1; attempt <= 3; attempt += 1) {
-    try {
-        execFileSync("tectonic", ["--chatter", "minimal", "--outdir", output, join(output, "resume.tex")], {
-            stdio: "inherit",
-        });
-        execFileSync(process.execPath, [join(root, "scripts", "validate-resume.mjs"), join(output, "resume.pdf")], {
-            stdio: "inherit",
-        });
-        execFileSync(
-            "pdftoppm",
-            ["-f", "1", "-singlefile", "-png", "-r", "150", join(output, "resume.pdf"), join(output, "resume-preview")],
-            { stdio: "inherit" },
-        );
-        lastError = undefined;
-        break;
-    } catch (error) {
-        lastError = error;
-        if (attempt < 3)
-            console.warn(
-                `Resume build attempt ${attempt} failed; retrying to recover transient renderer or bundle errors.`,
-            );
+];
+
+const locales = {
+    current: {
+        source: join(root, "sections"),
+        paper: "a4paper",
+        showPortrait: true,
+        artifact: "resume",
+        header: {
+            name: "Logan Farci",
+            headline: "Software & Cloud Engineer · Azure, GitHub & AI-Enabled Development",
+            location: "Belgium",
+        },
+    },
+    "en-CA": {
+        source: join(root, "sections", "en-CA"),
+        paper: "letterpaper",
+        showPortrait: false,
+        artifact: "resume-en-CA",
+        header: {
+            name: "Logan Farci",
+            headline: "Software & Cloud Engineer · Azure, GitHub & AI-Enabled Development",
+            location: "Belgium",
+        },
+    },
+    "fr-CA": {
+        source: join(root, "sections", "fr-CA"),
+        paper: "letterpaper",
+        showPortrait: false,
+        artifact: "resume-fr-CA",
+        header: {
+            name: "Logan Farci",
+            headline: "Ingénieur logiciel et cloud · Azure, GitHub et développement assisté par l'IA",
+            location: "Belgique",
+        },
+    },
+};
+
+const validateOutput = (output) => {
+    const outputRelativeToBuild = relative(generatedRoot, output);
+    if (outputRelativeToBuild.startsWith("..") || isAbsolute(outputRelativeToBuild))
+        throw new Error("Output must be inside the generated build directory");
+};
+
+const buildLocale = (locale, output) => {
+    const config = locales[locale];
+    validateOutput(output);
+    if (existsSync(output)) rmSync(output, { recursive: true });
+    mkdirSync(join(output, "sections"), { recursive: true });
+    mkdirSync(join(output, "generated"));
+    mkdirSync(join(output, "images"));
+
+    const required = [
+        "Azure Developer Associate",
+        "Professional Scrum Developer I",
+        "GitHub Actions",
+        "GitHub Copilot",
+        "GitHub Agentic AI Developer",
+        "GitHub Foundations",
+    ];
+    const missing = required.filter((title) => !byTitle[title]);
+    if (missing.length) throw new Error(`Missing canonical certifications: ${missing.join(", ")}`);
+
+    let resumeSource = readFileSync(join(root, "resume.tex"), "utf8");
+    if (locale !== "current") {
+        resumeSource = resumeSource
+            .replace("10pt,a4paper", `10pt,${config.paper}`)
+            .replace("\\ResumeShowPortraittrue", "\\ResumeShowPortraitfalse")
+            .replace("\\ResumeCanadianfalse", "\\ResumeCanadiantrue");
     }
+    writeFileSync(join(output, "resume.tex"), resumeSource);
+    for (const name of sectionNames) cpSync(join(config.source, name), join(output, "sections", name));
+    cpSync(join(root, "fonts"), join(output, "fonts"), { recursive: true });
+    if (config.showPortrait) cpSync(join(root, "images", "avatar.png"), join(output, "images", "avatar.png"));
+    writeFileSync(join(output, "generated", "facts.tex"), facts);
+    writeFileSync(
+        join(output, "generated", "locale.tex"),
+        [
+            "% Generated by scripts/build-resume.mjs; do not edit.",
+            command("ResumeName", config.header.name),
+            command("ResumeHeadline", config.header.headline),
+            command("ResumeLocation", config.header.location),
+            "",
+        ].join("\n"),
+    );
+
+    let lastError;
+    for (let attempt = 1; attempt <= 3; attempt += 1) {
+        try {
+            execFileSync("tectonic", ["--chatter", "minimal", "--outdir", output, join(output, "resume.tex")], {
+                stdio: "inherit",
+            });
+            execFileSync(process.execPath, [
+                join(root, "scripts", "validate-resume.mjs"),
+                join(output, "resume.pdf"),
+                "--locale",
+                locale,
+            ], {
+                stdio: "inherit",
+            });
+            const artifact = join(output, `${config.artifact}.pdf`);
+            const preview = join(output, `${config.artifact}-preview`);
+            execFileSync(
+                "pdftoppm",
+                ["-f", "1", "-singlefile", "-png", "-r", "150", join(output, "resume.pdf"), preview],
+                { stdio: "inherit" },
+            );
+            if (artifact !== join(output, "resume.pdf")) renameSync(join(output, "resume.pdf"), artifact);
+            lastError = undefined;
+            break;
+        } catch (error) {
+            lastError = error;
+            if (attempt < 3)
+                console.warn(
+                    `Resume build attempt ${attempt} failed; retrying to recover transient renderer or bundle errors.`,
+                );
+        }
+    }
+    if (lastError) throw lastError;
+};
+
+const output = resolve(root, outputArg);
+if (localeArg === "all") {
+    validateOutput(output);
+    if (existsSync(output)) rmSync(output, { recursive: true });
+    for (const locale of ["en-CA", "fr-CA"]) buildLocale(locale, join(output, locale));
+} else if (locales[localeArg]) {
+    buildLocale(localeArg, output);
+} else {
+    throw new Error(`Unsupported locale "${localeArg}"; use current, en-CA, fr-CA, or all`);
 }
-if (lastError) throw lastError;

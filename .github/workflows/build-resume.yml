@@ -10,6 +10,7 @@ on:
             - "resume.tex"
             - "scripts/build-resume.mjs"
             - "scripts/validate-resume.mjs"
+            - "docs/translation-notes-fr-CA.md"
             - ".github/workflows/build-resume.yml"
     pull_request:
         paths:
@@ -20,6 +21,7 @@ on:
             - "resume.tex"
             - "scripts/build-resume.mjs"
             - "scripts/validate-resume.mjs"
+            - "docs/translation-notes-fr-CA.md"
             - ".github/workflows/build-resume.yml"
 
 jobs:
@@ -61,5 +63,49 @@ jobs:
                   path: |
                       build/resume/resume.pdf
                       build/resume/resume-preview.png
+                  if-no-files-found: error
+                  retention-days: 30
+
+    build-canadian:
+        strategy:
+            matrix:
+                locale: [en-CA, fr-CA]
+        runs-on: ubuntu-latest
+        permissions:
+            contents: read
+        steps:
+            - name: Checkout repository
+              uses: actions/checkout@v6
+
+            - name: Set up Node.js
+              uses: actions/setup-node@v6
+              with:
+                  node-version: "24"
+
+            - name: Cache Tectonic bundle
+              uses: actions/cache@v5
+              with:
+                  path: ~/.cache/Tectonic
+                  key: tectonic-${{ runner.os }}-${{ hashFiles('resume.tex') }}
+                  restore-keys: tectonic-${{ runner.os }}-
+
+            - name: Install PDF text tools
+              run: sudo apt-get update && sudo apt-get install --no-install-recommends -y poppler-utils
+
+            - name: Install Tectonic
+              uses: wtfjoke/setup-tectonic@v3
+              with:
+                  tectonic-version: "0.15.0"
+
+            - name: Build and validate Canadian resume
+              run: node scripts/build-resume.mjs --locale "${{ matrix.locale }}"
+
+            - name: Upload Canadian resume artifact
+              uses: actions/upload-artifact@v6
+              with:
+                  name: resume-pdf-${{ matrix.locale }}
+                  path: |
+                      build/resume-${{ matrix.locale }}/resume-${{ matrix.locale }}.pdf
+                      build/resume-${{ matrix.locale }}/resume-${{ matrix.locale }}-preview.png
                   if-no-files-found: error
                   retention-days: 30

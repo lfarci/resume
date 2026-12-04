@@ -31,7 +31,26 @@
 \setlength{\parskip}{0pt}
 \setlength{\emergencystretch}{1.5em}
 \renewcommand{\labelitemi}{\textbullet}
+\newif\ifResumeShowPortrait
+\ResumeShowPortraittrue
+\newif\ifResumeCanadian
+\ResumeCanadianfalse
+\ifResumeCanadian
+  \geometry{margin=0.8cm}
+  \newcommand{\resumeBodySize}{\fontsize{10.4}{13.6}}
+  \newcommand{\resumeSectionSpacing}{7pt}
+  \newcommand{\resumeSectionAfterSpacing}{3pt}
+  \newcommand{\resumeItemTopSpacing}{2pt}
+  \newcommand{\resumeItemSpacing}{2.5pt}
+\else
+  \newcommand{\resumeBodySize}{\fontsize{10.7}{14.8}}
+  \newcommand{\resumeSectionSpacing}{9.5pt}
+  \newcommand{\resumeSectionAfterSpacing}{4pt}
+  \newcommand{\resumeItemTopSpacing}{4pt}
+  \newcommand{\resumeItemSpacing}{4pt}
+\fi
 \newcommand{\resumePortrait}{%
+  \ifResumeShowPortrait
   \begin{tikzpicture}[remember picture,overlay]
     \coordinate (portraitCenter) at ([xshift=-20mm,yshift=-20mm]current page.north east);
     \fill[ResumeAccentSoft] (portraitCenter) circle[radius=10mm];
@@ -43,11 +62,12 @@
     \end{scope}
     \draw[ResumeAccent,line width=0.8pt] (portraitCenter) circle[radius=10mm];
   \end{tikzpicture}%
+  \fi
 }
 \newcommand{\resumeSection}[1]{%
   \par
   \leftskip=0pt\relax
-  \addvspace{9.5pt}%
+  \addvspace{\resumeSectionSpacing}%
   \begingroup
   \setlength{\fboxsep}{0pt}%
   \colorbox{ResumeAccentSoft}{%
@@ -58,22 +78,23 @@
     }%
   }%
   \endgroup
-  \par\vspace{4pt}%
+  \par\vspace{\resumeSectionAfterSpacing}%
   \leftskip=5pt\relax
 }
-\newenvironment{resumeItems}{\begin{itemize}\setlength{\leftmargin}{1.4em}\setlength{\topsep}{4pt}\setlength{\partopsep}{0pt}\setlength{\itemsep}{4pt}\setlength{\parsep}{0pt}}{\end{itemize}}
+\newenvironment{resumeItems}{\begin{itemize}\setlength{\leftmargin}{1.4em}\setlength{\topsep}{\resumeItemTopSpacing}\setlength{\partopsep}{0pt}\setlength{\itemsep}{\resumeItemSpacing}\setlength{\parsep}{0pt}}{\end{itemize}}
 \begin{document}
-\fontsize{10.7}{14.8}\selectfont
+\resumeBodySize\selectfont
 \color{ResumeInk}
 \raggedright
 \hyphenpenalty=10000
 \input{generated/facts.tex}
+\input{generated/locale.tex}
 \resumePortrait
-{\headingfont\color{ResumeInk}\fontsize{25}{28}\selectfont Logan Farci\par}
+{\headingfont\color{ResumeInk}\fontsize{25}{28}\selectfont \ResumeName\par}
 \vspace{3pt}
-{\headingfont\color{ResumeAccent}\fontsize{11.2}{14.5}\selectfont Software \& Cloud Engineer · Azure, GitHub \& AI-Enabled Development\par}
+{\headingfont\color{ResumeAccent}\fontsize{11.2}{14.5}\selectfont \ResumeHeadline\par}
 \vspace{4pt}
-{\color{ResumeSlate}\fontsize{9.7}{12.5}\selectfont Belgium · \href{mailto:logan.farci@outlook.com}{logan.farci@outlook.com} · \href{https://www.linkedin.com/in/lfarci}{linkedin.com/in/lfarci} · \href{https://github.com/lfarci}{github.com/lfarci} · \href{https://www.loganfarci.com}{www.loganfarci.com}\par}
+{\color{ResumeSlate}\fontsize{9.7}{12.5}\selectfont \ResumeLocation · \href{mailto:logan.farci@outlook.com}{logan.farci@outlook.com} · \href{https://www.linkedin.com/in/lfarci}{linkedin.com/in/lfarci} · \href{https://github.com/lfarci}{github.com/lfarci} · \href{https://www.loganfarci.com}{www.loganfarci.com}\par}
 \input{sections/summary.tex}
 \input{sections/experience.tex}
 \input{sections/skills.tex}

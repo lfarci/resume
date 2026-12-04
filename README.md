@@ -64,6 +64,24 @@ It validates that the PDF has selectable text, is exactly one A4 page, and
 contains the required headings, dates, certifications, and technical keywords.
 Review the PNG after layout changes before sharing the PDF.
 
+Build the Canadian variants explicitly:
+
+```bash
+node scripts/build-resume.mjs --locale en-CA
+node scripts/build-resume.mjs --locale fr-CA
+node scripts/build-resume.mjs --locale all --output build/resume-variants
+```
+
+These commands produce Letter-sized PDFs named `resume-en-CA.pdf` and
+`resume-fr-CA.pdf`. Canadian builds omit the avatar, target one page, and
+allow up to two pages when faithful localized wording requires it. The
+`--locale all` command places each locale in its own subdirectory.
+
+The current resume remains the default when `--locale` is omitted. Locale
+source wording lives under `sections/en-CA/` and `sections/fr-CA/`; shared
+facts remain generated from `data/`. The Canadian French review notes are
+tracked in `docs/translation-notes-fr-CA.md`.
+
 If the build reports that `tectonic`, `pdfinfo`, `pdftotext`, or `pdftoppm` is
 missing, install the corresponding prerequisite above and open a new terminal
 before retrying. The generated `build/` directory is reproducible output and

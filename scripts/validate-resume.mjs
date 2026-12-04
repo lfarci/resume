@@ -3,29 +3,34 @@ import { execFileSync } from "node:child_process";
 import { readFileSync, statSync } from "node:fs";
 
 const pdf = process.argv[2] || "build/resume/resume.pdf";
+const localeIndex = process.argv.indexOf("--locale");
+const locale = localeIndex === -1 ? "current" : process.argv[localeIndex + 1];
 statSync(pdf);
 const pdfInfo = execFileSync("pdfinfo", [pdf], { encoding: "utf8" });
-const pageCount = pdfInfo.match(/^Pages:\s+(\d+)$/m)?.[1];
-if (pageCount !== "1")
-    throw new Error(`PDF validation failed; expected one page, received ${pageCount ?? "an unknown page count"}`);
+const pageCount = Number(pdfInfo.match(/^Pages:\s+(\d+)$/m)?.[1]);
+const maximumPages = locale === "current" ? 1 : 2;
+if (!Number.isInteger(pageCount) || pageCount < 1 || pageCount > maximumPages)
+    throw new Error(
+        `PDF validation failed; expected ${maximumPages === 1 ? "one page" : "one or two pages"}, received ${Number.isInteger(pageCount) ? pageCount : "an unknown page count"}`,
+    );
+if (pageCount > 1)
+    console.warn(`PDF validation warning: ${locale} uses ${pageCount} pages; one page remains the target.`);
 const pageSize = pdfInfo.match(/^Page size:\s+([\d.]+)\s+x\s+([\d.]+)\s+pts\b/m);
 const pageWidth = Number(pageSize?.[1]);
 const pageHeight = Number(pageSize?.[2]);
-if (Math.abs(pageWidth - 595.276) > 1 || Math.abs(pageHeight - 841.89) > 1)
+const expectedSize = locale === "current" ? [595.276, 841.89, "A4"] : [612, 792, "Letter"];
+if (Math.abs(pageWidth - expectedSize[0]) > 1 || Math.abs(pageHeight - expectedSize[1]) > 1)
     throw new Error(
-        `PDF validation failed; expected A4 (595.276 x 841.89 pts), received ${pageSize?.[0] ?? "an unknown page size"}`,
+        `PDF validation failed; expected ${expectedSize[2]} (${expectedSize[0]} x ${expectedSize[1]} pts), received ${pageSize?.[0] ?? "an unknown page size"}`,
     );
 const text = execFileSync("pdftotext", ["-layout", pdf, "-"], { encoding: "utf8" });
 const required = [
-    "Summary",
-    "Experience",
-    "Education",
-    "Certifications",
-    "Skills",
-    "Languages",
+    ...(locale === "fr-CA"
+        ? ["Résumé", "Expérience", "Formation", "Certifications", "Compétences", "Langues"]
+        : ["Summary", "Experience", "Education", "Certifications", "Skills", "Languages"]),
     "Azure Developer Associate",
     "Professional Scrum Developer I",
-    "Azure Fundamentals",
+    "GitHub Agentic AI Developer",
     "GitHub Foundations",
     "2020",
     "2022",
