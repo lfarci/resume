@@ -14,10 +14,11 @@ const option = (name) => {
     if (!value || value.startsWith("--")) throw new Error(`${name} requires a value`);
     return value;
 };
-const localeArg = option("--locale") || "current";
+const requestedLocale = option("--locale") || "default";
+const localeArg = requestedLocale === "current" ? "default" : requestedLocale;
 const outputArg =
     option("--output") ||
-    (localeArg === "current"
+    (localeArg === "default"
         ? "build/resume"
         : localeArg === "all"
           ? "build/resume-variants"
@@ -89,8 +90,8 @@ const sectionNames = [
 ];
 
 const locales = {
-    current: {
-        source: join(root, "sections"),
+    default: {
+        source: join(root, "sections", "default"),
         paper: "a4paper",
         showPortrait: true,
         artifact: "resume",
@@ -150,7 +151,7 @@ const buildLocale = (locale, output) => {
     if (missing.length) throw new Error(`Missing canonical certifications: ${missing.join(", ")}`);
 
     let resumeSource = readFileSync(join(root, "resume.tex"), "utf8");
-    if (locale !== "current") {
+    if (locale !== "default") {
         resumeSource = resumeSource
             .replace("10pt,a4paper", `10pt,${config.paper}`)
             .replace("\\ResumeShowPortraittrue", "\\ResumeShowPortraitfalse")
@@ -211,9 +212,9 @@ const output = resolve(root, outputArg);
 if (localeArg === "all") {
     validateOutput(output);
     if (existsSync(output)) rmSync(output, { recursive: true });
-    for (const locale of ["en-CA", "fr-CA"]) buildLocale(locale, join(output, locale));
+    for (const locale of ["default", "en-CA", "fr-CA"]) buildLocale(locale, join(output, locale));
 } else if (locales[localeArg]) {
     buildLocale(localeArg, output);
 } else {
-    throw new Error(`Unsupported locale "${localeArg}"; use current, en-CA, fr-CA, or all`);
+    throw new Error(`Unsupported locale "${localeArg}"; use default, en-CA, fr-CA, or all`);
 }

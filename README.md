@@ -77,10 +77,10 @@ These commands produce Letter-sized PDFs named `resume-en-CA.pdf` and
 allow up to two pages when faithful localized wording requires it. The
 `--locale all` command places each locale in its own subdirectory.
 
-The current resume remains the default when `--locale` is omitted. Locale
-source wording lives under `sections/en-CA/` and `sections/fr-CA/`; shared
-facts remain generated from `data/`. Canadian French review notes live in the
-career wiki.
+The current resume remains the default when `--locale` is omitted. Its source
+wording lives under `sections/default/`; Canadian locale wording lives under
+`sections/en-CA/` and `sections/fr-CA/`. Shared facts remain generated from
+`data/`. Canadian French review notes live in the career wiki.
 
 If the build reports that `tectonic`, `pdfinfo`, `pdftotext`, or `pdftoppm` is
 missing, install the corresponding prerequisite above and open a new terminal

@@ -4,11 +4,11 @@ import { readFileSync, statSync } from "node:fs";
 
 const pdf = process.argv[2] || "build/resume/resume.pdf";
 const localeIndex = process.argv.indexOf("--locale");
-const locale = localeIndex === -1 ? "current" : process.argv[localeIndex + 1];
+const locale = localeIndex === -1 ? "default" : process.argv[localeIndex + 1];
 statSync(pdf);
 const pdfInfo = execFileSync("pdfinfo", [pdf], { encoding: "utf8" });
 const pageCount = Number(pdfInfo.match(/^Pages:\s+(\d+)$/m)?.[1]);
-const maximumPages = locale === "current" ? 1 : 2;
+const maximumPages = locale === "default" ? 1 : 2;
 if (!Number.isInteger(pageCount) || pageCount < 1 || pageCount > maximumPages)
     throw new Error(
         `PDF validation failed; expected ${maximumPages === 1 ? "one page" : "one or two pages"}, received ${Number.isInteger(pageCount) ? pageCount : "an unknown page count"}`,
@@ -18,7 +18,7 @@ if (pageCount > 1)
 const pageSize = pdfInfo.match(/^Page size:\s+([\d.]+)\s+x\s+([\d.]+)\s+pts\b/m);
 const pageWidth = Number(pageSize?.[1]);
 const pageHeight = Number(pageSize?.[2]);
-const expectedSize = locale === "current" ? [595.276, 841.89, "A4"] : [612, 792, "Letter"];
+const expectedSize = locale === "default" ? [595.276, 841.89, "A4"] : [612, 792, "Letter"];
 if (Math.abs(pageWidth - expectedSize[0]) > 1 || Math.abs(pageHeight - expectedSize[1]) > 1)
     throw new Error(
         `PDF validation failed; expected ${expectedSize[2]} (${expectedSize[0]} x ${expectedSize[1]} pts), received ${pageSize?.[0] ?? "an unknown page size"}`,
