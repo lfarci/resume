@@ -47,7 +47,7 @@ jobs:
               run: sudo apt-get update && sudo apt-get install --no-install-recommends -y poppler-utils
 
             - name: Install Tectonic
-              uses: wtfjoke/setup-tectonic@v3
+              uses: wtfjoke/setup-tectonic@v4
               with:
                   tectonic-version: "0.15.0"
 
@@ -91,7 +91,7 @@ jobs:
               run: sudo apt-get update && sudo apt-get install --no-install-recommends -y poppler-utils
 
             - name: Install Tectonic
-              uses: wtfjoke/setup-tectonic@v3
+              uses: wtfjoke/setup-tectonic@v4
               with:
                   tectonic-version: "0.15.0"
 
