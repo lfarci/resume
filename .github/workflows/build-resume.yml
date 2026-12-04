@@ -57,24 +57,31 @@ jobs:
             - name: Build and validate resume
               run: node scripts/build-resume.mjs --locale "${{ matrix.locale }}" --output "build/resume-${{ matrix.locale }}"
 
-            - name: Upload default resume artifact
-              if: matrix.locale == 'default'
-              uses: actions/upload-artifact@v6
-              with:
-                  name: resume-pdf
-                  path: |
-                      build/resume-default/resume.pdf
-                      build/resume-default/resume-preview.png
-                  if-no-files-found: error
-                  retention-days: 30
-
-            - name: Upload Canadian resume artifact
-              if: matrix.locale != 'default'
+            - name: Upload locale PDF
               uses: actions/upload-artifact@v6
               with:
                   name: resume-pdf-${{ matrix.locale }}
-                  path: |
-                      build/resume-${{ matrix.locale }}/resume-${{ matrix.locale }}.pdf
-                      build/resume-${{ matrix.locale }}/resume-${{ matrix.locale }}-preview.png
+                  path: build/resume-${{ matrix.locale }}/*.pdf
+                  if-no-files-found: error
+                  retention-days: 30
+
+    package-pdfs:
+        needs: build
+        runs-on: ubuntu-latest
+        permissions:
+            contents: read
+        steps:
+            - name: Download locale PDFs
+              uses: actions/download-artifact@v6
+              with:
+                  pattern: resume-pdf-*
+                  path: build/resume-pdfs
+                  merge-multiple: true
+
+            - name: Upload combined resume PDFs
+              uses: actions/upload-artifact@v6
+              with:
+                  name: resume-pdfs
+                  path: build/resume-pdfs/*.pdf
                   if-no-files-found: error
                   retention-days: 30

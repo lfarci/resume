@@ -20,7 +20,11 @@ generated PDF (build artifact). Technical documentation lives in `docs/`.
 
 ## CI build
 
-`.github/workflows/build-resume.yml` is the canonical build path. It runs on pushes and pull requests affecting resume inputs, validates the PDF, and uploads the `resume-pdf` artifact containing `resume.pdf` and `resume-preview.png`. The preview is a 150 DPI first-page PNG for layout review. Validation runs before upload, so a failed build or invalid PDF cannot produce an artifact.
+`.github/workflows/build-resume.yml` is the canonical build path. It runs on
+pushes and pull requests affecting resume inputs, validates each locale, and
+uploads one `resume-pdfs` artifact containing the generated PDFs for the
+`default`, `en-CA`, and `fr-CA` locales. Validation runs before upload, so a
+failed build or invalid PDF cannot produce the combined artifact.
 
 ## Local build
 
@@ -87,12 +91,12 @@ missing, install the corresponding prerequisite above and open a new terminal
 before retrying. The generated `build/` directory is reproducible output and
 must not be committed.
 
-A consumer workflow can download the named artifact with `actions/download-artifact`:
+A consumer workflow can download the combined artifact with `actions/download-artifact`:
 
 ```yaml
 - uses: actions/download-artifact@v6
   with:
-      name: resume-pdf
+      name: resume-pdfs
       path: public
 ```
 
