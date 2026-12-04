@@ -34,7 +34,6 @@ const required = [
     "Azure Developer Associate",
     "Professional Scrum Developer I",
     "GitHub Agentic AI Developer",
-    "GitHub Foundations",
     "2020",
     "2022",
     "2025",
