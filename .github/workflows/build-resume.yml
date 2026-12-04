@@ -71,17 +71,10 @@ jobs:
         permissions:
             contents: read
         steps:
-            - name: Download locale PDFs
-              uses: actions/download-artifact@v8
-              with:
-                  pattern: resume-pdf-*
-                  path: build/resume-pdfs
-                  merge-multiple: true
-
-            - name: Upload combined resume PDFs
-              uses: actions/upload-artifact@v6
+            - name: Merge locale PDFs
+              uses: actions/upload-artifact/merge@v6
               with:
                   name: resume-pdfs
-                  path: build/resume-pdfs/*.pdf
-                  if-no-files-found: error
+                  pattern: resume-pdf-*
+                  delete-merged: true
                   retention-days: 30
