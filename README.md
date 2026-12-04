@@ -23,8 +23,9 @@ generated PDF (build artifact). Technical documentation lives in `docs/`.
 `.github/workflows/build-resume.yml` is the canonical build path. It runs on
 pushes and pull requests affecting resume inputs, validates each locale, and
 uploads one `resume-pdfs` artifact containing the generated PDFs for the
-`default`, `en-CA`, and `fr-CA` locales. Validation runs before upload, so a
-failed build or invalid PDF cannot produce the combined artifact.
+`default`, `en-CA`, `fr-CA`, `en-CA-a4`, and `fr-CA-a4` variants. Validation runs
+before upload, so a failed build or invalid PDF cannot produce the combined
+artifact.
 
 ## Local build
 
@@ -73,13 +74,17 @@ Build the Canadian variants explicitly:
 ```bash
 node scripts/build-resume.mjs --locale en-CA
 node scripts/build-resume.mjs --locale fr-CA
+node scripts/build-resume.mjs --locale en-CA --paper a4
+node scripts/build-resume.mjs --locale fr-CA --paper a4
 node scripts/build-resume.mjs --locale all --output build/resume-variants
 ```
 
 These commands produce Letter-sized PDFs named `resume-en-CA.pdf` and
-`resume-fr-CA.pdf`. Canadian builds omit the avatar, target one page, and
-allow up to two pages when faithful localized wording requires it. The
-`--locale all` command places each locale in its own subdirectory.
+`resume-fr-CA.pdf`, plus A4-sized PDFs named `resume-en-CA-a4.pdf` and
+`resume-fr-CA-a4.pdf`. Canadian builds reuse the same language sources for both
+paper sizes, omit the avatar, target one page, and allow up to two pages when
+faithful localized wording requires it. The `--locale all` command places each
+variant in its own subdirectory.
 
 The current resume remains the default when `--locale` is omitted. Its source
 wording lives under `sections/default/`; Canadian locale wording lives under

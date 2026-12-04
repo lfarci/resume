@@ -5,6 +5,9 @@ import { readFileSync, statSync } from "node:fs";
 const pdf = process.argv[2] || "build/resume/resume.pdf";
 const localeIndex = process.argv.indexOf("--locale");
 const locale = localeIndex === -1 ? "default" : process.argv[localeIndex + 1];
+const paperIndex = process.argv.indexOf("--paper");
+const paper = paperIndex === -1 ? (locale === "default" ? "a4" : "letter") : process.argv[paperIndex + 1];
+if (!["a4", "letter"].includes(paper)) throw new Error(`Unsupported paper "${paper}"; use a4 or letter`);
 statSync(pdf);
 const pdfInfo = execFileSync("pdfinfo", [pdf], { encoding: "utf8" });
 const pageCount = Number(pdfInfo.match(/^Pages:\s+(\d+)$/m)?.[1]);
@@ -18,7 +21,7 @@ if (pageCount > 1)
 const pageSize = pdfInfo.match(/^Page size:\s+([\d.]+)\s+x\s+([\d.]+)\s+pts\b/m);
 const pageWidth = Number(pageSize?.[1]);
 const pageHeight = Number(pageSize?.[2]);
-const expectedSize = locale === "default" ? [595.276, 841.89, "A4"] : [612, 792, "Letter"];
+const expectedSize = paper === "a4" ? [595.276, 841.89, "A4"] : [612, 792, "Letter"];
 if (Math.abs(pageWidth - expectedSize[0]) > 1 || Math.abs(pageHeight - expectedSize[1]) > 1)
     throw new Error(
         `PDF validation failed; expected ${expectedSize[2]} (${expectedSize[0]} x ${expectedSize[1]} pts), received ${pageSize?.[0] ?? "an unknown page size"}`,

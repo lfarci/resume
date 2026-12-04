@@ -16,13 +16,22 @@ const option = (name) => {
 };
 const requestedLocale = option("--locale") || "default";
 const localeArg = requestedLocale === "current" ? "default" : requestedLocale;
+const requestedPaper = option("--paper");
+const paperForLocale = (locale) => requestedPaper || (locale === "default" ? "a4" : "letter");
+if (requestedPaper && !["a4", "letter"].includes(requestedPaper))
+    throw new Error(`Unsupported paper "${requestedPaper}"; use a4 or letter`);
+if (localeArg === "default" && paperForLocale(localeArg) !== "a4")
+    throw new Error("The default resume only supports a4 paper");
+if (localeArg === "all" && requestedPaper)
+    throw new Error("--paper cannot be combined with --locale all");
+const variantId = (locale, paper) => (locale === "default" ? "default" : `${locale}${paper === "a4" ? "-a4" : ""}`);
 const outputArg =
     option("--output") ||
     (localeArg === "default"
         ? "build/resume"
         : localeArg === "all"
           ? "build/resume-variants"
-          : `build/resume-${localeArg}`);
+          : `build/resume-${variantId(localeArg, paperForLocale(localeArg))}`);
 
 const read = (name) => JSON.parse(readFileSync(join(data, name), "utf8"));
 const tex = (value) =>
@@ -92,9 +101,7 @@ const sectionNames = [
 const locales = {
     default: {
         source: join(root, "sections", "default"),
-        paper: "a4paper",
         showPortrait: true,
-        artifact: "resume",
         header: {
             name: "Logan Farci",
             headline: "Software & Cloud Engineer · Azure, GitHub & AI-Enabled Development",
@@ -103,9 +110,7 @@ const locales = {
     },
     "en-CA": {
         source: join(root, "sections", "en-CA"),
-        paper: "letterpaper",
         showPortrait: false,
-        artifact: "resume-en-CA",
         header: {
             name: "Logan Farci",
             headline: "Software & Cloud Engineer · Azure, GitHub & AI-Enabled Development",
@@ -114,9 +119,7 @@ const locales = {
     },
     "fr-CA": {
         source: join(root, "sections", "fr-CA"),
-        paper: "letterpaper",
         showPortrait: false,
-        artifact: "resume-fr-CA",
         header: {
             name: "Logan Farci",
             headline: "Ingénieur logiciel et cloud · Azure, GitHub et développement assisté par l'IA",
@@ -131,8 +134,9 @@ const validateOutput = (output) => {
         throw new Error("Output must be inside the generated build directory");
 };
 
-const buildLocale = (locale, output) => {
+const buildLocale = (locale, paper, output) => {
     const config = locales[locale];
+    const paperOption = `${paper}paper`;
     validateOutput(output);
     if (existsSync(output)) rmSync(output, { recursive: true });
     mkdirSync(join(output, "sections"), { recursive: true });
@@ -153,7 +157,7 @@ const buildLocale = (locale, output) => {
     let resumeSource = readFileSync(join(root, "resume.tex"), "utf8");
     if (locale !== "default") {
         resumeSource = resumeSource
-            .replace("10pt,a4paper", `10pt,${config.paper}`)
+            .replace("10pt,a4paper", `10pt,${paperOption}`)
             .replace("\\ResumeShowPortraittrue", "\\ResumeShowPortraitfalse")
             .replace("\\ResumeCanadianfalse", "\\ResumeCanadiantrue");
     }
@@ -184,11 +188,14 @@ const buildLocale = (locale, output) => {
                 join(output, "resume.pdf"),
                 "--locale",
                 locale,
+                "--paper",
+                paper,
             ], {
                 stdio: "inherit",
             });
-            const artifact = join(output, `${config.artifact}.pdf`);
-            const preview = join(output, `${config.artifact}-preview`);
+            const artifactName = locale === "default" ? "resume" : `resume-${locale}${paper === "a4" ? "-a4" : ""}`;
+            const artifact = join(output, `${artifactName}.pdf`);
+            const preview = join(output, `${artifactName}-preview`);
             execFileSync(
                 "pdftoppm",
                 ["-f", "1", "-singlefile", "-png", "-r", "150", join(output, "resume.pdf"), preview],
@@ -212,9 +219,16 @@ const output = resolve(root, outputArg);
 if (localeArg === "all") {
     validateOutput(output);
     if (existsSync(output)) rmSync(output, { recursive: true });
-    for (const locale of ["default", "en-CA", "fr-CA"]) buildLocale(locale, join(output, locale));
+    for (const [locale, paper] of [
+        ["default", "a4"],
+        ["en-CA", "letter"],
+        ["fr-CA", "letter"],
+        ["en-CA", "a4"],
+        ["fr-CA", "a4"],
+    ])
+        buildLocale(locale, paper, join(output, variantId(locale, paper)));
 } else if (locales[localeArg]) {
-    buildLocale(localeArg, output);
+    buildLocale(localeArg, paperForLocale(localeArg), output);
 } else {
     throw new Error(`Unsupported locale "${localeArg}"; use default, en-CA, fr-CA, or all`);
 }

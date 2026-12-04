@@ -26,7 +26,22 @@ jobs:
     build:
         strategy:
             matrix:
-                locale: [default, en-CA, fr-CA]
+                include:
+                    - locale: default
+                      paper: a4
+                      variant: default
+                    - locale: en-CA
+                      paper: letter
+                      variant: en-CA
+                    - locale: fr-CA
+                      paper: letter
+                      variant: fr-CA
+                    - locale: en-CA
+                      paper: a4
+                      variant: en-CA-a4
+                    - locale: fr-CA
+                      paper: a4
+                      variant: fr-CA-a4
         runs-on: ubuntu-latest
         permissions:
             contents: read
@@ -55,13 +70,13 @@ jobs:
                   tectonic-version: "0.15.0"
 
             - name: Build and validate resume
-              run: node scripts/build-resume.mjs --locale "${{ matrix.locale }}" --output "build/resume-${{ matrix.locale }}"
+              run: node scripts/build-resume.mjs --locale "${{ matrix.locale }}" --paper "${{ matrix.paper }}" --output "build/resume-${{ matrix.variant }}"
 
             - name: Upload locale PDF
               uses: actions/upload-artifact@v6
               with:
-                  name: resume-pdf-${{ matrix.locale }}
-                  path: build/resume-${{ matrix.locale }}/*.pdf
+                  name: resume-pdf-${{ matrix.variant }}
+                  path: build/resume-${{ matrix.variant }}/*.pdf
                   if-no-files-found: error
                   retention-days: 30
 
