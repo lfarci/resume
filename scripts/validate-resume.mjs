@@ -26,7 +26,7 @@ if (Math.abs(pageWidth - expectedSize[0]) > 1 || Math.abs(pageHeight - expectedS
 const text = execFileSync("pdftotext", ["-layout", pdf, "-"], { encoding: "utf8" });
 const required = [
     ...(locale === "fr-CA"
-        ? ["Résumé", "Expérience", "Formation", "Certifications", "Compétences", "Langues"]
+        ? ["Profil", "Expérience", "Formation", "Certifications", "Compétences", "Langues"]
         : ["Summary", "Experience", "Education", "Certifications", "Skills", "Languages"]),
     "Azure Developer Associate",
     "Professional Scrum Developer I",
